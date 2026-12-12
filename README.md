@@ -237,4 +237,5 @@ git push -u origin main
 
 **Eski bazani yangilash (login va rollar qo‘shilgandan keyin).** `backend` papkasida `npm install` (yangi paketlar: `bcrypt`, `jsonwebtoken`, `express-rate-limit`), `npm run db:migrate`, keyin `npm run db:seed`. Mobil ilovada `expo-secure-store` bor: `cd mobile`, `npm install`.
 #   m i n i - d o k o n  
+ #   m i n i - d o k o n n  
  
