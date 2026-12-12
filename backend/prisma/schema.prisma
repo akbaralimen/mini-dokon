@@ -1,0 +1,49 @@
+// Prisma sxemasi: Mini-do'kon ma'lumotlar bazasi jadvallari shu yerda tasvirlanadi.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // SQLite fayl: backend/prisma/dev.db (alohida .env shart emas)
+  url      = "file:./dev.db"
+}
+
+// Mahsulot (katalogdagi tovar)
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String
+  description String?
+  price       Int                          // narxi, so'mda
+  category    String    @default("Boshqa")
+  imageUrl    String?                      // rasm: /images/olma.png (backend beradi) yoki to'liq havola
+  unit        String    @default("dona")   // o'lchov birligi: "dona" yoki "kg"
+  stock       Int       @default(0)        // omborda nechta dona (yoki necha kg) bor
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  cartItems   CartItem[]                   // bu mahsulot turli foydalanuvchilar savatida bo'lishi mumkin
+}
+
+// Foydalanuvchi (login + parol). Parol ochiq saqlanmaydi — faqat scrypt xeshi.
+model User {
+  id           Int        @id @default(autoincrement())
+  username     String     @unique          // login: email shaklida, kichik harflarda
+  passwordHash String                      // bcrypt xeshi (parolning o'zi saqlanmaydi)
+  role         String     @default("user") // "user" yoki "admin"
+  createdAt    DateTime   @default(now())
+  cartItems    CartItem[]                  // har bir foydalanuvchining o'z savati
+}
+
+// Savatdagi qator: kimning savati, qaysi mahsulot va nechta
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])            // bitta foydalanuvchi savatida mahsulot bitta qatorda
+}
