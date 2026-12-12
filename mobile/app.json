@@ -47,6 +47,17 @@
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e4f5fee3-de71-4798-a64c-a393ac452e89"
+      }
+    },
+    "owner": "akbaraali"
   }
 }

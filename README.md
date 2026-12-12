@@ -236,6 +236,40 @@ git push -u origin main
 - **Klient:** token yaroqsiz bo‘lsa (`401`), ilova o‘zi kirish oynasiga qaytaradi. Sarlavhada kim kirgani va «Chiqish» tugmasi turadi.
 
 **Eski bazani yangilash (login va rollar qo‘shilgandan keyin).** `backend` papkasida `npm install` (yangi paketlar: `bcrypt`, `jsonwebtoken`, `express-rate-limit`), `npm run db:migrate`, keyin `npm run db:seed`. Mobil ilovada `expo-secure-store` bor: `cd mobile`, `npm install`.
-#   m i n i - d o k o n  
- #   m i n i - d o k o n n  
- 
+
+## 13. CI/CD (GitHub Actions)
+
+Har `push` va Pull Request'da (`main`, `dev`) GitHub Actions kodni avtomatik tekshiradi. Faqat o‘zgargan qism workflow'i ishga tushadi (`paths` filtri).
+
+| Workflow | Fayl | Bosqichlar |
+|---|---|---|
+| Backend CI | `.github/workflows/backend.yml` | `npm ci` → ESLint → baza (migrate + seed) → Jest testlari |
+| Frontend CI | `.github/workflows/frontend.yml` | `npm ci` → oxlint → Vitest testlari → `vite build` (`dist/` artifact sifatida saqlanadi) |
+| Mobile CI | `.github/workflows/mobile.yml` | `npm ci` → ESLint → TypeScript (`tsc`) → Android JS bundle; qo‘lda ishga tushirilsa — EAS Build (APK) |
+| Deploy (CD) | `.github/workflows/deploy.yml` | `main`'da Backend/Frontend CI muvaffaqiyatli bo‘lsa — SSH orqali VPS'ga deploy |
+
+**Mahalliy tekshirish** (CI bilan bir xil buyruqlar):
+
+```bash
+cd backend && npm run lint && npm test     # 14 ta test (baza seed qilingan bo‘lishi kerak)
+cd web && npm run lint && npm test && npm run build
+cd mobile && npm run lint && npm run typecheck
+```
+
+Backend testlari (`backend/tests/`): `utils.test.js` — parol xeshi va JWT; `api.test.js` — `/health`, 404, mahsulotlar va qidiruv, 401/403, ro‘yxatdan o‘tish, savatga qo‘shish va jami summa. API testi o‘zi uchun vaqtinchalik foydalanuvchi ochadi va oxirida o‘chiradi, bazadagi boshqa ma’lumotga tegmaydi.
+
+**Mobil APK (EAS Build).** GitHub → *Actions → Mobile CI → Run workflow*. Buning uchun *Settings → Secrets and variables → Actions* da `EXPO_TOKEN` secret'i bo‘lishi kerak (expo.dev → *Account settings → Access tokens*). Tayyor APK havolasi expo.dev dagi loyiha sahifasida chiqadi. APK ichidagi API manzili `mobile/eas.json` → `EXPO_PUBLIC_API_URL`.
+
+**VPS'ga deploy.** Deploy o‘chiq turadi va repo *Variables* bo‘limida `DEPLOY_ENABLED = true` qo‘yilganda yoqiladi. Kerakli *Secrets*:
+
+| Secret | Ma’nosi |
+|---|---|
+| `SSH_HOST` | VPS IP manzili |
+| `SSH_USER` | server foydalanuvchisi |
+| `SSH_PRIVATE_KEY` | SSH private key (ochiq kaliti serverdagi `~/.ssh/authorized_keys` da) |
+| `SSH_KNOWN_HOSTS` | `ssh-keyscan <SSH_HOST>` natijasi — host key tekshiriladi, `StrictHostKeyChecking=no` ishlatilmaydi |
+| `DEPLOY_PATH` | serverdagi loyiha papkasi, masalan `/var/www/mini-dokon` |
+
+Serverda bir martalik tayyorgarlik (Ubuntu): Node.js 22, `git`, `pm2` (`npm i -g pm2`) va Nginx o‘rnatiladi. Keyin repo `DEPLOY_PATH` ga `git clone` qilinadi, `backend/.env` yaratiladi (`NODE_ENV=production`, kamida 32 belgili `JWT_SECRET`, `CORS_ORIGIN=https://sizning-domen.uz`) va `web/.env` ga `VITE_API_URL=https://api.sizning-domen.uz/api` yoziladi. Nginx `web/dist` ni sayt sifatida beradi, `api.` subdomenini esa `localhost:3000` ga proxy qiladi. Har deployda server `git reset` → `npm ci` → `prisma migrate deploy` → `pm2 restart` → yangi `vite build` (vaqtinchalik papkada yig‘ilib, muvaffaqiyatli bo‘lsa `dist/` bilan almashtiriladi) bajaradi.
+
+**Xavfsizlik:** `.env`, `dev.db`, SSH kalitlari va tokenlar repoga yuklanmaydi (`.gitignore`), hammasi GitHub Secrets'da saqlanadi. Deploy faqat `main` branch'dagi `push`'dan boshlanadi.
