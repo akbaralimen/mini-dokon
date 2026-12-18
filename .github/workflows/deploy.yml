@@ -1,0 +1,68 @@
+# CD: main branch'da Backend CI yoki Frontend CI muvaffaqiyatli tugasa — VPS serverga SSH orqali deploy.
+#
+# Yoqish uchun (Settings → Secrets and variables → Actions):
+#   Variables:  DEPLOY_ENABLED = true
+#   Secrets:    SSH_HOST         — VPS IP manzili
+#               SSH_USER         — server foydalanuvchisi
+#               SSH_PRIVATE_KEY  — SSH private key (serverdagi authorized_keys'ga mos)
+#               SSH_KNOWN_HOSTS  — `ssh-keyscan <SSH_HOST>` natijasi (host key tekshiruvi o'chirilmaydi)
+#               DEPLOY_PATH      — serverdagi loyiha papkasi, masalan /var/www/mini-dokon
+# Serverda bir martalik tayyorgarlik README'dagi «CI/CD» bo'limida yozilgan.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: ['Backend CI', 'Frontend CI']
+    types: [completed]
+    branches: [main]
+
+# Bir vaqtda faqat bitta deploy (ikkala CI deyarli bir vaqtda tugashi mumkin)
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Deploy on VPS
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" "$COMMIT" <<'EOF'
+          set -euo pipefail
+          cd "$1"
+          git fetch origin main
+          git reset --hard "$2"
+
+          # Backend: kutubxonalar, migratsiyalar, PM2 orqali qayta ishga tushirish
+          cd backend
+          npm ci
+          npx prisma migrate deploy
+          pm2 restart mini-dokon-api || pm2 start src/server.js --name mini-dokon-api
+          pm2 save
+
+          # Frontend: yangi build vaqtinchalik papkada, muvaffaqiyatli bo'lsa dist/ bilan almashtiriladi (Nginx shu papkani beradi)
+          cd ../web
+          npm ci
+          npx vite build --outDir dist-new --emptyOutDir
+          rm -rf dist-old
+          [ -d dist ] && mv dist dist-old
+          mv dist-new dist
+          echo "Deploy tugadi: $2"
+          EOF

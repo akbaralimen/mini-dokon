@@ -1,0 +1,78 @@
+# Mobile CI/CD: React Native (Expo) ilova.
+# CI — har push/PR'da: lint, TypeScript tekshiruvi va Android JS bundle yig'ilishi.
+# CD — qo'lda (Actions → Mobile CI → Run workflow): EAS Build orqali Android APK.
+#      Buning uchun repo Secrets'ga EXPO_TOKEN qo'shilgan bo'lishi kerak (expo.dev → Access tokens).
+name: Mobile CI
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  pull_request:
+    branches: [main, dev]
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+    inputs:
+      build_apk:
+        description: 'EAS Build orqali Android APK yig‘ilsinmi?'
+        type: boolean
+        default: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      # Native build emas — faqat JS kodi Android uchun xatosiz yig'ilishini tekshiradi
+      - name: Bundle for Android
+        run: npx expo export --platform android --output-dir dist
+
+  build-apk:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      # APK Expo bulutida yig'iladi; tayyor bo'lgach havola expo.dev sahifasida chiqadi
+      - name: EAS Build (Android APK)
+        run: eas build --platform android --profile preview --non-interactive --no-wait

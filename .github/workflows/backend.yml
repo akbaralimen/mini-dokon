@@ -1,14 +1,20 @@
+# Backend CI: Express.js API — kutubxonalarni o'rnatish, lint, bazani tayyorlash va testlar.
 name: Backend CI
 
 on:
   push:
     branches: [main, dev]
+    paths: ['backend/**', '.github/workflows/backend.yml']
   pull_request:
     branches: [main, dev]
+    paths: ['backend/**', '.github/workflows/backend.yml']
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Get source code
@@ -18,16 +24,21 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
+      # npm ci — package-lock.json'dagi aniq versiyalarni o'rnatadi
       - name: Install dependencies
-        working-directory: backend
-        run: npm install
+        run: npm ci
 
       - name: Run ESLint
-        working-directory: backend
         run: npm run lint
 
-        - name: build
-          working-directory: backend
-          run: npm run build
-          
+      # Toza SQLite baza: migratsiyalar + namunaviy mahsulotlar (testlar shularga tayanadi)
+      - name: Prepare database
+        run: |
+          npm run db:deploy
+          npm run db:seed
+
+      - name: Run tests
+        run: npm test

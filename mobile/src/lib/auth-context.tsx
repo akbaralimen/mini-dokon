@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, session, type AuthResult, type User } from './api';
-import { clearToken, loadToken, saveToken } from './storage';
+import { api, server, session, type AuthResult, type User } from './api';
+import { clearToken, loadServerUrl, loadToken, saveToken } from './storage';
 
 type AuthContextValue = {
   user: User | null;
@@ -26,6 +26,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let alive = true;
     (async () => {
+      // Avval server manzili: token aynan o‘sha serverda tekshiriladi
+      server.setUrl(await loadServerUrl());
       const saved = await loadToken();
       if (saved) {
         session.setToken(saved);

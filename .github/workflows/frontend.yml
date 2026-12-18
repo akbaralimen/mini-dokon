@@ -1,0 +1,46 @@
+# Frontend CI: React + Vite veb ilova — lint, testlar va production build.
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ['web/**', '.github/workflows/frontend.yml']
+  pull_request:
+    branches: [main, dev]
+    paths: ['web/**', '.github/workflows/frontend.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint (oxlint)
+        run: npm run lint
+
+      - name: Run tests (Vitest)
+        run: npm test
+
+      - name: Build project
+        run: npm run build
+
+      # Build natijasi (dist/) Actions sahifasidan yuklab olish uchun saqlanadi
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 7
