@@ -28,7 +28,6 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
-    environment: production
 
     steps:
       - name: Setup SSH
