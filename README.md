@@ -258,7 +258,7 @@ cd mobile && npm run lint && npm run typecheck
 
 Backend testlari (`backend/tests/`): `utils.test.js` — parol xeshi va JWT; `api.test.js` — `/health`, 404, mahsulotlar va qidiruv, 401/403, ro‘yxatdan o‘tish, savatga qo‘shish va jami summa. API testi o‘zi uchun vaqtinchalik foydalanuvchi ochadi va oxirida o‘chiradi, bazadagi boshqa ma’lumotga tegmaydi.
 
-**Mobil APK (EAS Build).** GitHub → *Actions → Mobile CI → Run workflow*. Buning uchun *Settings → Secrets and variables → Actions* da `EXPO_TOKEN` secret'i bo‘lishi kerak (expo.dev → *Account settings → Access tokens*). Tayyor APK havolasi expo.dev dagi loyiha sahifasida chiqadi. APK ichidagi API manzili `mobile/eas.json` → `EXPO_PUBLIC_API_URL`.
+**Mobil APK (EAS Build).** GitHub → *Actions → Mobile CI → Run workflow*. Buning uchun *Settings → Secrets and variables → Actions* da `EXPO_TOKEN` secret'i bo‘lishi kerak (expo.dev → *Account settings → Access tokens*). Tayyor APK havolasi expo.dev dagi loyiha sahifasida chiqadi. APK ichidagi standart API manzili `mobile/eas.json` → `EXPO_PUBLIC_API_URL`. Kompyuter IP si o‘zgarsa, APK ni qayta yig‘ish shart emas: kirish ekranida «Server: … · O‘zgartirish» ni bosib, yangi IP ni yozing.
 
 **VPS'ga deploy.** Deploy o‘chiq turadi va repo *Variables* bo‘limida `DEPLOY_ENABLED = true` qo‘yilganda yoqiladi. Kerakli *Secrets*:
 

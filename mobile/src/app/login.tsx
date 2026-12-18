@@ -1,6 +1,7 @@
 import { useRef, useState, type ComponentRef, type Ref } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ServerSettings } from '@/components/server-settings';
 import { Button, ErrorBox } from '@/components/ui';
 import { useAuth } from '@/lib/auth-context';
 import { C, MONO } from '@/lib/theme';
@@ -144,6 +145,8 @@ export default function LoginScreen() {
               Sinab ko‘rish uchun: login <Text style={s.hintBold}>demo</Text>, parol <Text style={s.hintBold}>demo12345</Text>
             </Text>
           )}
+
+          <ServerSettings onSaved={() => setError('')} />
         </View>
 
         {/* Chekning tishli pastki cheti */}
