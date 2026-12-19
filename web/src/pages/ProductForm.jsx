@@ -14,6 +14,7 @@ export default function ProductForm() {
   const navigate = useNavigate();
   const { notify, refresh } = useCart();
 
+  // form — maydonlar matn ko‘rinishida saqlanadi; yuborishdan oldin songa aylantiriladi
   const [form, setForm] = useState(EMPTY);
   const [categories, setCategories] = useState([]);
   const [error, setError] = useState('');
@@ -21,10 +22,12 @@ export default function ProductForm() {
   const [loading, setLoading] = useState(editing);
 
   useEffect(() => {
+    // Mavjud kategoriyalar — maydonda tayyor takliflar sifatida chiqadi
     api.stats().then((s) => setCategories(s.categories.map((c) => c.category))).catch(() => {});
   }, []);
 
   useEffect(() => {
+    // Yangi mahsulot — bo‘sh forma; tahrirlashda — mahsulotni serverdan olib, formani to‘ldiramiz
     if (!editing) {
       setForm(EMPTY);
       return;
@@ -47,8 +50,10 @@ export default function ProductForm() {
       .finally(() => setLoading(false));
   }, [id, editing]);
 
+  // Bitta maydon o‘zgarganda faqat o‘sha maydon yangilanadi: onChange={set('name')}
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
+  // «Saqlash» bosilganda: ma’lumotni serverga yuboradi (tahrirlashda PUT, yangisida POST)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -78,6 +83,7 @@ export default function ProductForm() {
 
   if (loading) return <p className="loading">Yuklanmoqda…</p>;
 
+  // Forma ustidagi jonli ko‘rinish (preview) uchun vaqtinchalik mahsulot
   const preview = { ...form, category: form.category || 'Boshqa', imageUrl: form.imageUrl.trim() };
 
   return (

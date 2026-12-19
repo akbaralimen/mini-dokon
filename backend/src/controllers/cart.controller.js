@@ -1,6 +1,7 @@
 // CONTROLLER qatlami (savat)
 const cartService = require('../services/cart.service');
 
+// Har bir amal faqat kirgan foydalanuvchining (req.user) o‘z savati ustida bajariladi
 async function get(req, res) {
   const cart = await cartService.getCart(req.user.id);
   res.json(cart);

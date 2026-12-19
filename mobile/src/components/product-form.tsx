@@ -6,6 +6,7 @@ import { useCart } from '@/lib/cart-context';
 import { C, UNITS } from '@/lib/theme';
 import { Button, ErrorBox } from './ui';
 
+// Bo‘sh forma. Maydonlar matn ko‘rinishida saqlanadi, yuborishda songa aylantiriladi
 const EMPTY = { name: '', price: '', unit: 'dona' as Unit, category: '', stock: '', imageUrl: '', description: '' };
 type FormState = typeof EMPTY;
 
@@ -19,10 +20,12 @@ export function ProductForm({ id }: { id?: string }) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    // Mavjud kategoriyalar — tayyor takliflar sifatida chiqadi
     api.stats().then((st) => setCategories(st.categories.map((c) => c.category))).catch(() => {});
   }, []);
 
   useEffect(() => {
+    // Tahrirlashda (id bor) — mahsulotni olib, formani to‘ldiramiz
     if (!id) return;
     api
       .product(id)
@@ -40,9 +43,12 @@ export function ProductForm({ id }: { id?: string }) {
       .catch((e) => setError(e.message));
   }, [id]);
 
+  // Bitta maydon o‘zgarganda faqat o‘sha maydon yangilanadi
   const set = (field: keyof FormState) => (value: string) => setForm((f) => ({ ...f, [field]: value }));
+  // Kilogrammlab sotiladigan mahsulotda narx «1 kg uchun» deb yoziladi
   const kg = form.unit === 'kg';
 
+  // «Saqlash»: tahrirlashda PUT, yangi mahsulotda POST yuboradi
   const save = async () => {
     setError('');
     setSaving(true);
@@ -110,6 +116,7 @@ export function ProductForm({ id }: { id?: string }) {
   );
 }
 
+// Sarlavhali kiritish maydoni
 function Field({ label, style, multiline, ...props }: React.ComponentProps<typeof TextInput> & { label: string }) {
   return (
     <View style={[s.field, style]}>

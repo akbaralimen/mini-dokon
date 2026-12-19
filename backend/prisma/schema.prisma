@@ -24,7 +24,7 @@ model Product {
   cartItems   CartItem[]                   // bu mahsulot turli foydalanuvchilar savatida bo'lishi mumkin
 }
 
-// Foydalanuvchi (login + parol). Parol ochiq saqlanmaydi — faqat scrypt xeshi.
+// Foydalanuvchi (login + parol). Parol ochiq saqlanmaydi — faqat bcrypt xeshi.
 model User {
   id           Int        @id @default(autoincrement())
   username     String     @unique          // login: email shaklida, kichik harflarda

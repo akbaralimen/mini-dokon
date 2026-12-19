@@ -37,6 +37,7 @@ export const session = {
   },
 };
 
+// Serverga har qanday so‘rov shu funksiya orqali ketadi: manzil, token, JSON va xatolarni bir joyda hal qiladi
 async function request(path, { method = 'GET', body } = {}) {
   const isAuthCall = path === '/auth/login' || path === '/auth/register';
   const headers = {};
@@ -68,12 +69,14 @@ async function request(path, { method = 'GET', body } = {}) {
   return data;
 }
 
+// {search:'olma', category:''} → '?search=olma' (bo‘sh qiymatlar tashlab yuboriladi)
 function query(params) {
   const clean = Object.entries(params).filter(([, v]) => v !== undefined && v !== '');
   const qs = new URLSearchParams(clean).toString();
   return qs ? `?${qs}` : '';
 }
 
+// Backend bilan ishlash uchun hamma funksiyalar: har biri bitta endpoint (GET/POST/PUT/PATCH/DELETE)
 export const api = {
   // Autentifikatsiya
   register: (username, password) => request('/auth/register', { method: 'POST', body: { username, password } }),

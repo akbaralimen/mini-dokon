@@ -17,6 +17,7 @@ type CartContextValue = {
   quantityOf: (productId: number) => number;
 };
 
+// Bo‘sh savat (kirishdan oldin yoki chiqqandan keyin)
 const EMPTY: Cart = { items: [], totalQuantity: 0, quantityByUnit: {}, totalPrice: 0 };
 const CartContext = createContext<CartContextValue | null>(null);
 
@@ -28,12 +29,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<Toast>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  // Pastda qisqa xabar ko‘rsatadi va bir necha soniyadan keyin yo‘qotadi
   const notify = useCallback((text: string, kind: 'ok' | 'error' = 'ok') => {
     clearTimeout(timer.current);
     setToast({ text, kind, key: Date.now() });
     timer.current = setTimeout(() => setToast(null), 3000);
   }, []);
 
+  // Savatni serverdan qayta olish
   const refresh = useCallback(async () => {
     try {
       setCart(await api.cart());

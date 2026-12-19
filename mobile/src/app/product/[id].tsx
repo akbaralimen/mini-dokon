@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useCart } from '@/lib/cart-context';
 import { C, formatNumber, formatQty } from '@/lib/theme';
 
+// Bitta mahsulotning to‘liq ekrani: rasm, narx, savatga qo‘shish; admin uchun — tahrirlash va o‘chirish
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { add, quantityOf, notify, refresh } = useCart();
@@ -15,6 +16,7 @@ export default function ProductScreen() {
   const [error, setError] = useState('');
   const [qty, setQty] = useState(1);
 
+  // Mahsulotni serverdan olish
   const load = useCallback(() => {
     setError('');
     api.product(id).then(setProduct).catch((e) => setError(e.message));
@@ -27,8 +29,10 @@ export default function ProductScreen() {
   if (!product) return <Text style={s.loading}>Yuklanmoqda…</Text>;
 
   const inCart = quantityOf(product.id);
+  // Yana qo‘shish mumkin bo‘lgan miqdor = ombordagi − savatdagi
   const available = Math.max(product.stock - inCart, 0);
 
+  // O‘chirishdan oldin tasdiq so‘raydi; o‘chirilsa savatdagi qator ham yo‘qoladi
   const confirmDelete = () =>
     Alert.alert('Mahsulotni o‘chirish', `«${product.name}» o‘chirilsinmi?`, [
       { text: 'Bekor qilish', style: 'cancel' },

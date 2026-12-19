@@ -17,16 +17,21 @@ import Cart from './pages/Cart';
 import Stats from './pages/Stats';
 import NotFound from './pages/NotFound';
 
+// Ilovaning kirish nuqtasi: hamma sahifalar va ularning manzillari (marshrutlari) shu yerda.
+// Tuzilishi (ichma-ich): Router → AuthProvider (kim kirgan) → CartProvider (savat) → sahifalar.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
           <Routes>
+            {/* /login — hamma uchun ochiq */}
             <Route path="login" element={<Login />} />
+            {/* Quyidagi hamma sahifalar faqat kirgan foydalanuvchi uchun (kirmagan bo‘lsa /login ga yuboriladi) */}
             <Route element={<RequireAuth />}>
               <Route element={<Layout />}>
                 <Route index element={<Catalog />} />
+                {/* Mahsulot qo‘shish va tahrirlash — faqat admin uchun */}
                 <Route element={<RequireAuth role="admin" />}>
                   <Route path="products/new" element={<ProductForm />} />
                   <Route path="products/:id/edit" element={<ProductForm />} />
@@ -34,6 +39,7 @@ createRoot(document.getElementById('root')).render(
                 <Route path="products/:id" element={<ProductDetail />} />
                 <Route path="cart" element={<Cart />} />
                 <Route path="stats" element={<Stats />} />
+                {/* Boshqa hamma manzillar — «Sahifa topilmadi» */}
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Route>

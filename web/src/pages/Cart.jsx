@@ -3,6 +3,7 @@ import { useCart } from '../CartContext';
 import Receipt from '../components/Receipt';
 import ConfirmButton from '../components/ConfirmButton';
 
+// Savat sahifasi: chek ko‘rinishidagi ro‘yxat (editable — miqdorni o‘zgartirish va o‘chirish mumkin)
 export default function Cart() {
   const { cart, clear } = useCart();
 

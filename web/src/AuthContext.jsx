@@ -5,11 +5,13 @@ import { api, session } from './api';
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  // user — kirgan foydalanuvchi (null bo‘lsa — hech kim kirmagan)
   const [user, setUser] = useState(null);
   // Token bo‘lmasa tekshiradigan narsa yo‘q — darrov tayyor; bo‘lsa serverdan so‘raymiz
   const [ready, setReady] = useState(() => !session.getToken());
 
   useEffect(() => {
+    // Server «token eskirgan» (401) desa — foydalanuvchini tizimdan chiqaramiz
     session.onUnauthorized(() => setUser(null));
     if (!session.getToken()) return;
     api
@@ -21,6 +23,7 @@ export function AuthProvider({ children }) {
       .finally(() => setReady(true));
   }, []);
 
+  // Kirish/ro‘yxatdan o‘tish muvaffaqiyatli bo‘lsa: tokenni saqlaymiz va foydalanuvchini eslab qolamiz
   const start = useCallback((result) => {
     session.setToken(result.token);
     setUser(result.user);

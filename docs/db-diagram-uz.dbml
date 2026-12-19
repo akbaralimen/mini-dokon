@@ -1,0 +1,42 @@
+// Mini-do'kon — ma'lumotlar bazasi diagrammasi (o'zbekcha)
+// Qavs ichida — kod va bazadagi haqiqiy nomlar (backend/prisma/schema.prisma).
+// https://dbdiagram.io/d saytiga shu matnni joylashtiring — diagramma avtomatik chiziladi.
+
+Table "Mahsulot (Product)" {
+  id                         integer [pk, increment]
+  "nomi (name)"              varchar [not null, note: 'Mahsulot nomi (qidiruv shu maydon bo‘yicha)']
+  "tavsif (description)"     text       [note: 'Ixtiyoriy tavsif']
+  "narxi (price)"            integer  [not null, note: 'Narxi, so‘mda']
+  "kategoriya (category)"    varchar [not null, default: 'Boshqa']
+  "rasm (imageUrl)"          varchar [note: 'Rasm: /images/olma.jpg (backend beradi) yoki to‘liq havola']
+  "birlik (unit)"            varchar [not null, default: 'dona', note: 'O‘lchov birligi: dona yoki kg']
+  "omborda (stock)"          integer  [not null, default: 0, note: 'Omborda nechta dona (yoki necha kg) bor']
+  "yaratilgan (createdAt)"   timestamp  [not null, default: `now()`]
+  "yangilangan (updatedAt)"  timestamp  [not null]
+}
+
+Table "Foydalanuvchi (User)" {
+  id                           integer  [pk, increment]
+  "login (username)"           varchar [not null, unique, note: 'Login: email shaklida, kichik harflarda']
+  "parol xeshi (passwordHash)" varchar [not null, note: 'Parol emas, bcrypt xeshi']
+  "roli (role)"                varchar [not null, default: 'user', note: 'user yoki admin']
+  "yaratilgan (createdAt)"     timestamp  [not null, default: `now()`]
+}
+
+Table "Savat qatori (CartItem)" {
+  id                         integer [pk, increment]
+  "foydalanuvchi (userId)"   integer [not null, note: 'Savat kimniki']
+  "mahsulot (productId)"     integer [not null]
+  "miqdori (quantity)"       integer [not null, default: 1, note: '1 dan stock gacha']
+  "yaratilgan (createdAt)"   timestamp [not null, default: `now()`]
+  "yangilangan (updatedAt)"  timestamp [not null]
+
+  indexes {
+    ("foydalanuvchi (userId)", "mahsulot (productId)") [unique, note: 'Bir foydalanuvchi savatida mahsulot bitta qatorda']
+  }
+}
+
+// Bir foydalanuvchida ko‘p savat qatori, bir mahsulot ko‘p foydalanuvchi savatida bo‘lishi mumkin (1 : 0..*).
+// Foydalanuvchi yoki mahsulot o‘chirilsa, tegishli savat qatorlari ham o‘chadi (cascade).
+Ref: "Savat qatori (CartItem)"."foydalanuvchi (userId)" > "Foydalanuvchi (User)".id [delete: cascade]
+Ref: "Savat qatori (CartItem)"."mahsulot (productId)" > "Mahsulot (Product)".id [delete: cascade]

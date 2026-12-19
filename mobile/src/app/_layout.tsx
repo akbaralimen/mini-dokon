@@ -17,6 +17,7 @@ export default function RootLayout() {
   );
 }
 
+// Kirgan bo‘lsa — asosiy ekranlar (tablar, mahsulot), kirmagan bo‘lsa — faqat kirish ekrani
 function Screens() {
   const { user, ready } = useAuth();
 
@@ -29,6 +30,7 @@ function Screens() {
     );
   }
 
+  // Kirish holatiga qarab ekranlar to‘plami almashadi
   const signedIn = Boolean(user);
 
   return (

@@ -17,6 +17,7 @@ function DashedRule() {
 
 // Savat — do‘kon cheki ko‘rinishida (veb ilovadagi bilan bir xil)
 export function Receipt() {
+  // Savat ma’lumoti va unga amallar (miqdorni o‘zgartirish, o‘chirish) — CartProvider dan olinadi
   const { cart, loaded, setQuantity, remove } = useCart();
 
   return (

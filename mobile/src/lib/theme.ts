@@ -16,6 +16,7 @@ export const C = {
   paper: '#fffef9',
 };
 
+// Chek uslubidagi bir xil kenglikdagi shrift
 export const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
 // 18000 -> "18 000"
@@ -52,6 +53,7 @@ export function categoryMeta(category: string) {
   return CATEGORIES[category] || { emoji: '🛒', tint: '#e9ecf1' };
 }
 
+// Chek sanasi: 19.12.2026 08:30
 export function receiptDate(d = new Date()) {
   const p = (x: number) => String(x).padStart(2, '0');
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;

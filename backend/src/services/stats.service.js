@@ -2,6 +2,7 @@
 const prisma = require('../config/prisma');
 const cartService = require('./cart.service');
 
+// Hamma raqamlar bir vaqtda (parallel) so‘raladi — shunda sahifa tezroq ochiladi
 async function getStats(userId) {
   const [productCount, outOfStockCount, groups, cart] = await Promise.all([
     prisma.product.count(),
@@ -14,6 +15,7 @@ async function getStats(userId) {
     cartService.getCart(userId),
   ]);
 
+  // Frontend kutgan shakl: umumiy raqamlar, kategoriyalar ro‘yxati va foydalanuvchining savati
   return {
     productCount,
     outOfStockCount,

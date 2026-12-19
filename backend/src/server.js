@@ -2,6 +2,7 @@
 require('dotenv').config();
 const app = require('./app');
 
+// Port .env dagi PORT dan olinadi; bo‘lmasa 3000
 const PORT = process.env.PORT || 3000;
 
 // 0.0.0.0 — telefon (Expo Go) ham kompyuterning IP manzili orqali ulana olishi uchun
