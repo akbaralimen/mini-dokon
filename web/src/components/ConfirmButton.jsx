@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 // Ikki bosqichli tasdiqlash: birinchi bosishda savol chiqadi, ikkinchisida amal bajariladi
 export default function ConfirmButton({ children, question, confirmText, onConfirm, className = 'btn btn-quiet' }) {
+  // asking — «Ishonchingiz komilmi?» holati; busy — amal bajarilayotgan payt (tugma qayta bosilmasin)
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
 

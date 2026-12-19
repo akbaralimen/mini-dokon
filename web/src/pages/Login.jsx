@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 
+// Login email shaklida bo‘lishi kerak (backend bilan bir xil qoida)
 const LOGIN_RE = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 
 // Kirish va ro‘yxatdan o‘tish — bitta chek ko‘rinishidagi oyna, ikki varaq
@@ -9,6 +10,7 @@ export default function Login() {
   const { user, ready, login, register } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  // Kirgandan keyin foydalanuvchi avval ochmoqchi bo‘lgan sahifaga qaytariladi
   const from = location.state?.from || '/';
 
   const [mode, setMode] = useState('login'); // 'login' | 'register'
@@ -17,6 +19,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  // Allaqachon kirgan bo‘lsa — login sahifasini ko‘rsatmaymiz
   if (ready && user) return <Navigate to={from} replace />;
 
   const isRegister = mode === 'register';
@@ -41,6 +44,7 @@ export default function Login() {
     return '';
   };
 
+  // «Kirish» / «Ro‘yxatdan o‘tish» bosilganda: avval tekshiramiz, keyin serverga yuboramiz
   const submit = async (e) => {
     e.preventDefault();
     const problem = validate();

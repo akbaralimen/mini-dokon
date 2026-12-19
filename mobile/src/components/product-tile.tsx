@@ -5,10 +5,13 @@ import { useCart } from '@/lib/cart-context';
 import { C, formatNumber, formatQty } from '@/lib/theme';
 import { Button, ProductArt } from './ui';
 
+// Katalogdagi bitta mahsulot kartochkasi (veb ilovadagi ProductTile bilan bir xil)
 export function ProductTile({ product }: { product: Product }) {
   const { add, quantityOf } = useCart();
   const inCart = quantityOf(product.id);
+  // Omborda qolmagan bo‘lsa — tugma o‘chiriladi
   const soldOut = product.stock === 0;
+  // Ombordagi hammasi savatda bo‘lsa — yana qo‘shib bo‘lmaydi
   const limit = !soldOut && inCart >= product.stock;
 
   return (

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui';
 import { useCart } from '@/lib/cart-context';
 import { C } from '@/lib/theme';
 
+// Savat ekrani: chek ko‘rinishidagi ro‘yxat va «Savatni tozalash» tugmasi
 export default function CartScreen() {
   const { cart, refresh, clear } = useCart();
 
@@ -16,6 +17,7 @@ export default function CartScreen() {
     }, [refresh]),
   );
 
+  // Tozalashdan oldin tasdiq so‘raydi (telefon oynasi)
   const confirmClear = () =>
     Alert.alert('Savatni tozalash', 'Savatdagi hamma mahsulot olib tashlansinmi?', [
       { text: 'Bekor qilish', style: 'cancel' },

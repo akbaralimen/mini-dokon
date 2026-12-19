@@ -6,6 +6,8 @@ import Receipt from '../components/Receipt';
 import { useAuth } from '../AuthContext';
 import { useCart } from '../CartContext';
 
+// Bosh sahifa — mahsulotlar katalogi. Qidiruv (?q=) va kategoriya (?cat=) manzil qatorida saqlanadi,
+// shuning uchun sahifani yangilasangiz yoki havolani yuborsangiz filtr yo‘qolmaydi.
 export default function Catalog() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
@@ -48,6 +50,7 @@ export default function Catalog() {
     };
   }, [q, category]);
 
+  // Kategoriya tugmasi bosilganda manzilga ?cat=... yoziladi (bo‘sh bo‘lsa — olib tashlanadi)
   const pickCategory = (c) => {
     const next = new URLSearchParams(params);
     if (c) next.set('cat', c);
@@ -55,6 +58,7 @@ export default function Catalog() {
     setParams(next);
   };
 
+  // Qidiruv va kategoriyani tozalash
   const resetFilters = () => {
     setText('');
     setParams({});

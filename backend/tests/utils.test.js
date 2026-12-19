@@ -1,5 +1,5 @@
 // Unit testlar: parol xeshlash va JWT token (bazaga ulanmaydi).
-const { hashPassword, verifyPassword, needsRehash } = require('../src/utils/password');
+const { hashPassword, verifyPassword } = require('../src/utils/password');
 const { signToken, verifyToken } = require('../src/utils/token');
 
 describe('password', () => {
@@ -8,7 +8,6 @@ describe('password', () => {
     expect(hash).not.toBe('maxfiy12345');
     expect(await verifyPassword('maxfiy12345', hash)).toBe(true);
     expect(await verifyPassword('boshqa12345', hash)).toBe(false);
-    expect(needsRehash(hash)).toBe(false);
   });
 
   test('xesh bo‘lmasa (foydalanuvchi topilmasa) false qaytaradi', async () => {

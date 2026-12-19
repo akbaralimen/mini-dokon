@@ -8,6 +8,7 @@ import ProductArt from '../components/ProductArt';
 import Stepper from '../components/Stepper';
 import ConfirmButton from '../components/ConfirmButton';
 
+// Bitta mahsulotning to‘liq sahifasi (/products/:id): rasm, narx, savatga qo‘shish; admin uchun — tahrirlash va o‘chirish
 export default function ProductDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -15,9 +16,11 @@ export default function ProductDetail() {
   const { user } = useAuth();
   const [product, setProduct] = useState(null);
   const [error, setError] = useState('');
+  // qty — savatga qo‘shishdan oldin tanlangan miqdor
   const [qty, setQty] = useState(1);
 
   useEffect(() => {
+    // Mahsulot almashganda (id o‘zgarsa) hammasini boshidan yuklaymiz
     setProduct(null);
     setError('');
     setQty(1);
@@ -36,12 +39,15 @@ export default function ProductDetail() {
 
   const unit = unitOf(product);
   const inCart = quantityOf(product.id);
+  // Yana qo‘shish mumkin bo‘lgan miqdor = ombordagi − savatdagi
   const available = Math.max(product.stock - inCart, 0);
 
+  // Savatga qo‘shish; muvaffaqiyatli bo‘lsa miqdor 1 ga qaytadi
   const handleAdd = async () => {
     if (await add(product, qty)) setQty(1);
   };
 
+  // Mahsulotni butunlay o‘chirish (faqat admin; tugma ConfirmButton orqali tasdiqlanadi)
   const handleDelete = async () => {
     try {
       await api.deleteProduct(product.id);

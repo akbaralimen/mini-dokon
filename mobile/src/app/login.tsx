@@ -8,6 +8,7 @@ import { C, MONO } from '@/lib/theme';
 
 type InputRef = ComponentRef<typeof TextInput>;
 
+// Login email shaklida bo‘lishi kerak (backend bilan bir xil qoida)
 const LOGIN_RE = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
 
 // Kirish va ro‘yxatdan o‘tish — chek ko‘rinishidagi bitta oyna, ikki varaq (veb ilovadagi bilan bir xil)
@@ -46,6 +47,7 @@ export default function LoginScreen() {
     return '';
   };
 
+  // «Kirish» / «Ro‘yxatdan o‘tish» bosilganda: tekshiradi va serverga yuboradi
   const submit = async () => {
     if (busy) return;
     const problem = validate();
@@ -161,6 +163,7 @@ export default function LoginScreen() {
   );
 }
 
+// «Kirish» / «Ro‘yxatdan o‘tish» varaqlaridan biri
 function Tab({ title, on, onPress }: { title: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[s.tab, on && s.tabOn]}>
@@ -169,6 +172,7 @@ function Tab({ title, on, onPress }: { title: string; on: boolean; onPress: () =
   );
 }
 
+// Sarlavhali kiritish maydoni (right — o‘ng tomondagi qo‘shimcha, masalan «Ko‘rsatish»)
 function Field({ label, right, ref, ...props }: TextInputProps & { label: string; right?: React.ReactNode; ref?: Ref<InputRef> }) {
   return (
     <View style={s.field}>

@@ -5,10 +5,12 @@ import { ErrorBox } from '@/components/ui';
 import { api, type Stats } from '@/lib/api';
 import { C, formatQuantities, formatSum } from '@/lib/theme';
 
+// Statistika ekrani: mahsulotlar soni, tugaganlari, kategoriyalar va savat
 export default function StatsScreen() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState('');
 
+  // Ma’lumotni serverdan olish (xato bo‘lsa — «Qayta urinish» tugmasi chiqadi)
   const load = useCallback(() => {
     setError('');
     api.stats().then(setStats).catch((e) => setError(e.message));
@@ -19,6 +21,7 @@ export default function StatsScreen() {
   if (error) return <ErrorBox message={error} onRetry={load} />;
   if (!stats) return <Text style={s.loading}>Yuklanmoqda…</Text>;
 
+  // Yuqoridagi to‘rtta katta raqam
   const figures = [
     { label: 'Katalogdagi mahsulotlar', value: String(stats.productCount) },
     { label: 'Tugagan mahsulotlar', value: String(stats.outOfStockCount), alert: stats.outOfStockCount > 0 },

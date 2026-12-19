@@ -59,6 +59,7 @@ export function imageSrc(url: string | null | undefined) {
   return baseUrl.replace(/\/api$/, '') + (url.startsWith('/') ? '' : '/') + url;
 }
 
+// Quyidagi turlar — serverdan keladigan ma’lumot shakllari (backend javoblariga mos)
 export type Role = 'user' | 'admin';
 export type User = { id: number; username: string; role: Role };
 export type AuthResult = { token: string; user: User };
@@ -120,6 +121,7 @@ export const session = {
   },
 };
 
+// Serverga har qanday so‘rov shu funksiya orqali ketadi: manzil, token, JSON, vaqt chegarasi va xatolar bir joyda
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const isAuthCall = path === '/auth/login' || path === '/auth/register';
   const headers: Record<string, string> = {};

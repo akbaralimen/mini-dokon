@@ -4,11 +4,15 @@ import { formatNumber, formatQty, unitOf } from '../format';
 import ProductArt from './ProductArt';
 import Highlight from './Highlight';
 
+// Katalogdagi bitta mahsulot kartochkasi.
+// query — qidiruv so‘zi (nomda sariq bilan belgilanadi)
 export default function ProductTile({ product, query = '' }) {
   const { add, quantityOf } = useCart();
   const inCart = quantityOf(product.id);
   const unit = unitOf(product);
+  // Omborda qolmagan bo‘lsa — tugmani o‘chiramiz
   const soldOut = product.stock === 0;
+  // Ombordagi hammasi allaqachon savatda bo‘lsa — yana qo‘shib bo‘lmaydi
   const limitReached = !soldOut && inCart >= product.stock;
 
   return (

@@ -29,6 +29,7 @@ export function ServerSettings({ onSaved }: { onSaved: () => void }) {
     onSaved();
   };
 
+  // Kiritilgan manzilni tekshiradi (GET /health) — haqiqiy backend javob bersagina saqlaydi
   const save = async () => {
     if (busy) return;
     const next = normalizeServerUrl(value);

@@ -39,7 +39,6 @@ function readNumber(name, fallback) {
 }
 
 module.exports = {
-  isProduction,
   jwtSecret: readSecret(),
   jwtExpiresIn: readExpiresIn(),
   corsOrigins: readOrigins(),

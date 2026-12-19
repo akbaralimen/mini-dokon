@@ -3,6 +3,7 @@ import { useAuth } from '../AuthContext';
 import { useCart } from '../CartContext';
 import { formatSum } from '../format';
 
+// Sahifalarning umumiy ramkasi: yuqorida menyu, o‘rtada sahifa (<Outlet />), pastda xabar (toast)
 export default function Layout() {
   const { cart, toast } = useCart();
   const { user, logout } = useAuth();
@@ -21,6 +22,7 @@ export default function Layout() {
           <NavLink to="/stats">Statistika</NavLink>
         </nav>
 
+        {/* Savat tugmasi: nechta xil mahsulot va jami summa doim ko‘rinib turadi */}
         <NavLink to="/cart" className="cart-pill" aria-label={`Savat: ${cart.items.length} xil mahsulot, ${formatSum(cart.totalPrice)}`}>
           <span>Savat</span>
           <span className="cart-pill-count">{cart.items.length}</span>
@@ -35,6 +37,7 @@ export default function Layout() {
         </div>
       </header>
 
+      {/* Joriy sahifa shu yerga chiziladi */}
       <main className="main">
         <Outlet />
       </main>

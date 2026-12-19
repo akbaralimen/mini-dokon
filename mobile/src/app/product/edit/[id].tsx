@@ -2,6 +2,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { ProductForm } from '@/components/product-form';
 import { useAuth } from '@/lib/auth-context';
 
+// Mahsulotni tahrirlash — faqat admin uchun
 export default function EditScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();

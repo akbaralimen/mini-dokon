@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useCart } from '@/lib/cart-context';
 import { C } from '@/lib/theme';
 
+// Pastki tab belgisi (emoji); faol tab to‘liq ko‘rinadi, qolganlari xira
 function Icon({ glyph, focused }: { glyph: string; focused: boolean }) {
   return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.45 }}>{glyph}</Text>;
 }
@@ -28,6 +29,7 @@ function UserBox() {
   );
 }
 
+// Pastki menyu: Katalog, Savat, Statistika va (faqat admin uchun) «Qo‘shish»
 export default function TabsLayout() {
   const { cart } = useCart();
   const { user } = useAuth();

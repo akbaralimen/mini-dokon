@@ -1,6 +1,7 @@
 // CONTROLLER qatlami (autentifikatsiya)
 const authService = require('../services/auth.service');
 
+// Har bir controller funksiyasi: so‘rovdan ma’lumot oladi → service ga beradi → javob qaytaradi
 async function register(req, res) {
   const result = await authService.register(req.body);
   res.status(201).json(result);

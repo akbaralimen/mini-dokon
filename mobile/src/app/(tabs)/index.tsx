@@ -6,8 +6,10 @@ import { ErrorBox } from '@/components/ui';
 import { api, type Product } from '@/lib/api';
 import { C } from '@/lib/theme';
 
+// Katalog ekrani: qidiruv, kategoriya filtri va mahsulotlar ro‘yxati (pastga tortib yangilash mumkin)
 export default function CatalogScreen() {
   const params = useLocalSearchParams<{ cat?: string }>();
+  // text — yozilayotgan qidiruv; search — 300 ms kutib, serverga yuboriladigan qiymat
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -27,6 +29,7 @@ export default function CatalogScreen() {
     return () => clearTimeout(t);
   }, [text]);
 
+  // Mahsulotlar va kategoriyalarni bir vaqtda (parallel) serverdan oladi
   const load = useCallback(async () => {
     setError('');
     try {
@@ -45,12 +48,14 @@ export default function CatalogScreen() {
     }, [load]),
   );
 
+  // Ro‘yxatni pastga tortganda qayta yuklash
   const onRefresh = async () => {
     setRefreshing(true);
     await load();
     setRefreshing(false);
   };
 
+  // Ro‘yxat tepasidagi qism: qidiruv maydoni va kategoriya tugmalari
   const header = (
     <View style={s.header}>
       <Text style={s.title}>Nima kerak?</Text>

@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 const KEY = 'mini-dokon-token';
 const SERVER_KEY = 'mini-dokon-server';
 
+// Token: o‘qish / saqlash / o‘chirish
 export async function loadToken(): Promise<string | null> {
   try {
     return Platform.OS === 'web' ? window.localStorage.getItem(KEY) : await SecureStore.getItemAsync(KEY);

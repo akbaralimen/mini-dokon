@@ -1,7 +1,7 @@
 // SERVICE qatlami (autentifikatsiya): ro‘yxatdan o‘tish, kirish, joriy foydalanuvchi.
 const prisma = require('../config/prisma');
 const AppError = require('../utils/AppError');
-const { hashPassword, verifyPassword, needsRehash } = require('../utils/password');
+const { hashPassword, verifyPassword } = require('../utils/password');
 const { signToken } = require('../utils/token');
 
 // Login — email manzil (masalan: akbarali@gmail.com). Eski oddiy loginlar (masalan: demo) kirishda ishlayveradi.
@@ -51,14 +51,10 @@ async function login({ username, password } = {}) {
   const plain = typeof password === 'string' ? password : '';
   const ok = await verifyPassword(plain, user ? user.passwordHash : null);
   if (!user || !ok) throw new AppError('Login yoki parol noto‘g‘ri', 401);
-
-  // Eski (scrypt) xesh bilan kirgan bo‘lsa, parolni bcrypt'ga yangilab qo‘yamiz
-  if (needsRehash(user.passwordHash)) {
-    await prisma.user.update({ where: { id: user.id }, data: { passwordHash: await hashPassword(plain) } });
-  }
   return session(user);
 }
 
+// Joriy foydalanuvchi ma’lumoti (token orqali aniqlangan id bo‘yicha)
 async function me(userId) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new AppError('Tizimga qayta kiring', 401);

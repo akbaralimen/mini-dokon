@@ -4,6 +4,7 @@ import { api } from '../api';
 import { formatQuantities, formatSum } from '../format';
 import { useCart } from '../CartContext';
 
+// Statistika sahifasi: mahsulotlar soni, tugaganlari, kategoriyalar va savat haqida
 export default function Stats() {
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');

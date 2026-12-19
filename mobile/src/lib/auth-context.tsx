@@ -15,6 +15,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 // Kim tizimga kirgani butun ilova uchun bitta joyda turadi
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  // ready — saqlangan token tekshirib bo‘lingach true (shu vaqtgacha yuklanish ko‘rsatiladi)
   const [ready, setReady] = useState(false);
 
   // Ilova ochilganda: saqlangan token bo‘lsa, serverdan tekshiramiz
@@ -46,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Kirish/ro‘yxatdan o‘tish muvaffaqiyatli bo‘lsa: tokenni xotiraga va telefonga saqlaydi
   const start = useCallback(async (result: AuthResult) => {
     session.setToken(result.token);
     await saveToken(result.token);
